@@ -2,6 +2,7 @@ import argparse
 import struct
 import sys
 import time
+import json
  
 import serial
 
@@ -34,8 +35,8 @@ measureRangeBiasAndRxChanPhase 0 1.5 0.2
 CQRxSatMonitor 0 3 5 121 0
 CQSigImgMonitor 0 127 4
 analogMonitor 0 0
-aoaFovCfg -1 -5 5 -5 5
-cfarFovCfg -1 0 0 5.0
+aoaFovCfg -1 -30 30 -90 90
+cfarFovCfg -1 0 0.3 10.0
 cfarFovCfg -1 1 -100 100
 calibData 0 0 0
 sensorStart
@@ -70,29 +71,19 @@ def set_cfg():
 
 
 def main():
-    n_frames, fastest = 0, 0.0
     start = time.time()
-    try:
-        for pts in frames(data):
-            if time.time() - start > 10:
-                break
-            n_frames += 1
-            moving = sorted(
-                ((round((x * x + y * y + z * z) ** 0.5, 2), round(v, 2))
-                 for x, y, z, v in pts if abs(v) >= 0),
-                key=lambda p: -abs(p[1]))
-            if moving:
-                fastest = max(fastest, abs(moving[0][1]))
-                for x, y, z, v in pts:
-                    print("x:", round(x,3))
-                    print("y:", round(y, 3))
-                    print("z:", round(z, 3))
-                print(f"frame {n_frames}: {len(pts)} pts | fastest (range m, v m/s): vector:{moving[0][0]} speed:{moving[0][1]}")
-    finally:
-        cli.write(b"sensorStop\n")
-    elapsed = time.time() - start
-    print(f"\n{n_frames} frames in {elapsed:.1f} s ({n_frames / elapsed:.0f} fps), fastest |v| = {fastest:.1f} m/s")
-
+    n = 0
+    with open(f"data/shot_{int(start)}.jsonl", "w") as f:
+        try:
+            for pts in frames(data):
+                t = time.time() - start
+                if t > 10:
+                    break
+                f.write(json.dumps({"t": t, "pts": pts}) + "\n")
+                n += 1
+        finally:
+            cli.write(b"sensorStop\n")
+    print(f"{n} frames saved")
 
 if __name__ == "__main__":
     set_cfg()
