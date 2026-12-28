@@ -86,5 +86,4 @@ def main():
     print(f"{n} frames saved")
 
 if __name__ == "__main__":
-    set_cfg()
     main()

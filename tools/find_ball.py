@@ -18,6 +18,7 @@ def find_trajectory(point, points):
 
 def find_ball(points):
     best = None
+    longest = None
     for i in points:
         if(i[2] < 4):
             continue
@@ -28,7 +29,18 @@ def find_ball(points):
         speed = length / (suspected_points[-1][0] - suspected_points[0][0])
         if speed < 4:
             continue
-        print(f"{len(suspected_points)} points, {suspected_points[0][1]:.1f} -> {suspected_points[-1][1]:.1f} m, {speed:.1f} m/s")
+        if(length > longest):
+            best = suspected_points
+            longest = length
+        start = best[0][1]
+        ball = []
+        for p in best:
+            if(p[1] > start + 1):
+                ball.append(p)
+        distance = ball[-1][1] - ball[0][1]
+        seconds  = ball[-1][0] - ball[0][0]
+        return distance / seconds    
+       
 
         
 
