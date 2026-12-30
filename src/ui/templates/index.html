@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width">
+  <title>LaunchMonitor</title>
+  <style>
+    body { margin: 0; height: 100vh; background: #111; color: white; font-family: sans-serif;
+           display: flex; flex-direction: column; align-items: center; justify-content: center; }
+    #speed { font-size: 38vh; font-weight: bold; line-height: 1; }
+    .label { font-size: 7vh; color: #aaa; }
+  </style>
+</head>
+<body>
+  <div class="label">Ball speed</div>
+  <div id="speed">--</div>
+  <div class="label">m/s</div>
+ 
+  <script>
+    async function update() {
+      try {
+        const shot = await (await fetch("/shot")).json();
+        if (shot.ball_speed !== null) {
+          document.getElementById("speed").textContent = shot.ball_speed.toFixed(1);
+        }
+      } catch (e) { /* server restarting, try again next time */ }
+    }
+    setInterval(update, 300);
+  </script>
+</body>
+</html>
+ 
