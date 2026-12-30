@@ -10,8 +10,14 @@ def on_sound():
     now = time.monotonic()
     if now - last_hit > 1:
         last_hit = now
-        print("Hit")
+        return True
+    return False
 
-mic = DigitalInputDevice(27, pull_up=None, active_state=True)
-mic.when_activated = on_sound
-pause()
+
+
+def main():
+    on_sound()
+    pause()
+
+if __name__ == "__main__":
+    main()

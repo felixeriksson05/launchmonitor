@@ -11,15 +11,14 @@ import numpy as np
 HEADER = struct.Struct("<4sHHHBBHBBHH")
 BIN_SIZE = 0.0469      # metres per distance bin
 
-def dump_to_strength(path):
-    dump = open(path, "rb").read()
+def dump_to_strength(dump):
     (magic, version, n_frames, chirps, n_tx, n_rx,
     n_bins, fmt, pad, trigger, period_us) = HEADER.unpack_from(dump, 0) # 20 bytes
 
     # Info per frame
     rows = []
     for i in range(n_frames):
-        rows.append([struct.unpack_from("<BBH", dump, 44 + 4*i)])
+        rows.append(struct.unpack_from("<BBH", dump, 44 + 4*i))
 
     # Raw data comes at byte 140
     # Q, I, Q, I... Q = height, I = length
@@ -37,7 +36,7 @@ def dump_to_strength(path):
 
     strength = np.abs(moving).mean(axis=(1, 2, 3)) # 3 directions to one
 
-    return strength, rows, moving
+    return moving, strength, rows
 
 
 # Config moves at frame 9 and 16
