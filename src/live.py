@@ -18,7 +18,7 @@ from launchmonitor.src.soundtrigger.soundtrigger import on_sound
 import serial
 
 
-ANGLE_CFG = "configs" / "iwr6843_l3dump_wide_24f3ms_53bin_iq16.cfg"
+ANGLE_CFG = "configs/iwr6843_l3dump_wide_24f3ms_53bin_iq16.cfg"
 ANGLE_PORT = "/dev/ttyUSB2"
 
 def get_dump(mic, radar, shot):
