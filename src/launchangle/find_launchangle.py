@@ -32,5 +32,42 @@ def find_track(points, ballspeed):
     return best
         
 
+def find_angle(moving, point):
+    frame = point[2]
+    step = point[3]
+
+    total = 0
+    for round_nr in range(12):
+        for antenna in range(3):
+            this_one = moving[frame][round_nr][0][antenna][step]
+            next_one = moving[frame][round_nr][0][antenna + 1][step]
+            total += next_one * np.conj(this_one)
+
+    difference = np.degrees(np.angle(total))
+    return np.degrees(np.arcsin(difference / 180))
+
+def find_angels(moving, track):
+    angles = []
+    for point in track:
+        angle = find_angle(moving, point)
+        angles.append(angle)
+    return angles
 
 
+def find_pos(track,angle):
+    forwards = []
+    heights = []
+    for point, angle in zip(track,angle):
+        radian = np.radians(angle)
+        forward = point[1] * np.cos(radian)
+        height = point[1] * np.sin(radian)
+        forwards.append(forward)
+        heights.append(height)
+    return forwards,heights
+
+
+
+def find_launchangle(forward, height):
+    slope, start = np.polyfit(forward, height, 1)
+    angle = np.degrees(np.arctan(slope))
+    return angle

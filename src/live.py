@@ -1,8 +1,8 @@
 import time
 from collections import deque
 
-from ballspeed import cli, data, frames, set_cfg
-from find_ball import find_ball
+from launchmonitor.src.ballspeed.ballspeed import cli, data, frames, set_cfg
+from launchmonitor.src.ballspeed.find_ball import find_ball
 
  
 import serial
